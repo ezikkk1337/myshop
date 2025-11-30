@@ -1,0 +1,10 @@
+server: 
+  port: "8080"
+  mode: "debug"
+database:
+  host: "localhost"
+  port: "5432"
+  user: "myshop_user"
+  password: "dev123"
+  dbname: "myshop_db"
+  sslmode: "disable"
