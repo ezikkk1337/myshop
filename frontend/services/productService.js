@@ -1,3 +1,4 @@
+import { get } from "http";
 import api from "./api";
 
 export const productService = {
@@ -7,7 +8,7 @@ export const productService = {
   },
 
   getProductById: async (id) => {
-    const response = await api.get(`/products/${id}`);  // ← исправлено
+    const response = await api.get(`/products/${id}`);
     return response.data;
   },
 
@@ -17,12 +18,17 @@ export const productService = {
   },
 
   updateProduct: async (id, productData) => {
-    const response = await api.put(`/products/${id}`, productData);  // ← исправлено
+    const response = await api.put(`/products/${id}`, productData);
     return response.data;
   },
 
   deleteProduct: async (id) => {
-    const response = await api.delete(`/products/${id}`);  // ← исправлено
+    const response = await api.delete(`/products/${id}`);
+    return response.data;
+  },
+
+  getProductVariants: async (productId) => {
+    const response = await api.get(`/products/${productId}/variants`);  
     return response.data;
   },
 };
