@@ -3,15 +3,19 @@
 import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { productService } from '@/services/productService';
+import { useCartStore } from '@/store/useCartStore';
+import { Heart } from "lucide-react";
 
 export default function ProductDetailPage() {
   const params = useParams();
   const router = useRouter();
+  const addToCart = useCartStore((state) => state.addItem);
   const [product, setProduct] = useState<any>(null);
   const [variants, setVariants] = useState<any[]>([]);
   const [selectedVariant, setSelectedVariant] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [isLiked, setIsLiked] = useState(false);
 
   useEffect(() => {
     if (params.id) {
@@ -75,155 +79,161 @@ export default function ProductDetailPage() {
   }
 
   return (
-<div className="min-h-screen bg-gray-100 p-8">
-      <button
-        onClick={() => router.push('/products')}
-        className="mb-6 text-blue-600 hover:text-blue-800 flex items-center gap-2"
-      >
-        ← Назад к каталогу
-      </button>
+  <div className="min-h-screen bg-gray-100 p-6 md:p-10">
 
-      <div className="bg-white rounded-lg shadow-lg overflow-hidden">
-        <div className="grid md:grid-cols-2 gap-8 p-8">
+    {/* Назад */}
+    <button
+      onClick={() => router.push('/products')}
+      className="mb-6 text-black hover:text-gray-700 flex items-center gap-2"
+    >
+      ← Назад к каталогу
+    </button>
 
-          <div className="bg-gray-200 rounded-lg flex items-center justify-center h-96">
-            {product.image_url ? (
-              <img
-                src={product.image_url}
-                alt={product.name}
-                className="max-h-full object-contain"
-              />
-            ) : (
-              <div className="text-gray-400 text-center">
-                <p className="text-4xl mb-2">📦</p>
-                <p>Изображение отсутствует</p>
-              </div>
-            )}
+    <div className="bg-white rounded-2xl shadow-lg p-6 md:p-10 grid md:grid-cols-2 gap-10">
+
+      {/* Фото товара */}
+      <div className="relative rounded-xl overflow-hidden bg-gray-100 aspect-[3/4] group">
+        <img
+          src={product.image_url}
+          alt={product.name}
+          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+        />
+
+        {/* Сердце */}
+        <button
+          onClick={() => setIsLiked(!isLiked)}
+          className="absolute top-4 right-4 p-3 bg-white rounded-full shadow-md hover:scale-110 transition-transform"
+        >
+          <Heart
+            className={`w-6 h-6 ${
+              isLiked ? "fill-red-500 text-red-500" : "text-gray-700"
+            }`}
+          />
+        </button>
+      </div>
+
+      {/* Контент */}
+      <div className="flex flex-col justify-between">
+
+        <div>
+          <h1 className="text-3xl font-semibold mb-2 text-gray-900">{product.name}</h1>
+          <p className="text-gray-500 text-sm mb-4">{product.category}</p>
+
+          <div className="text-4xl font-bold mb-8">
+            {product.price.toLocaleString("ru-RU")} ₽
           </div>
 
-          <div>
-            <h1 className="text-3xl font-bold mb-4">{product.name}</h1>
-            
-            <div className="mb-6">
-              <span className="text-4xl font-bold text-blue-600">
-                {product.price} ₽
-              </span>
-            </div>
+          {/* Варианты */}
+          {variants.length > 0 && (
+            <div className="space-y-6 mb-6">
 
-            <div className="space-y-4 mb-6">
+              {/* Цвет */}
               <div>
-                <span className="text-gray-600">Бренд:</span>
-                <span className="ml-2 font-semibold">{product.brand}</span>
-              </div>
-              
-              <div>
-                <span className="text-gray-600">Категория:</span>
-                <span className="ml-2 font-semibold">{product.category}</span>
-              </div>
-              
-              <div>
-                <span className="text-gray-600">Пол:</span>
-                <span className="ml-2 font-semibold">
-                  {product.gender === 'male' ? 'Мужская' : 
-                   product.gender === 'female' ? 'Женская' : 'Унисекс'}
-                </span>
-              </div>
-            </div>
-
-            {variants.length > 0 && (
-              <div className="mb-6 space-y-4">
-
-                <div>
-                  <label className="block text-sm font-semibold mb-2">
-                    Цвет:
-                  </label>
-                  <div className="flex gap-2">
-                    {uniqueColors.map((color) => (
-                      <button
-                        key={color}
-                        onClick={() => {
-                          const variant = getVariantByColorAndSize(
-                            color,
-                            selectedVariant?.size || uniqueSizes[0]
-                          );
-                          setSelectedVariant(variant || null);
-                        }}
-                        className={`px-4 py-2 border rounded-lg ${
-                          selectedVariant?.color === color
-                            ? 'border-blue-600 bg-blue-50 text-blue-600'
-                            : 'border-gray-300 hover:border-gray-400'
-                        }`}
-                      >
-                        {color}
-                      </button>
-                    ))}
-                  </div>
+                <p className="text-sm text-gray-600 mb-2">Цвет:</p>
+                <div className="flex flex-wrap gap-2">
+                  {uniqueColors.map((color) => (
+                    <button
+                      key={color}
+                      onClick={() => {
+                        const variant = getVariantByColorAndSize(
+                          color,
+                          selectedVariant?.size || uniqueSizes[0]
+                        );
+                        setSelectedVariant(variant);
+                      }}
+                      className={`px-4 py-2 rounded-lg border transition-colors ${
+                        selectedVariant?.color === color
+                          ? "border-black bg-black text-white"
+                          : "border-gray-300 hover:border-gray-400"
+                      }`}
+                    >
+                      {color}
+                    </button>
+                  ))}
                 </div>
-
-                <div>
-                  <label className="block text-sm font-semibold mb-2">
-                    Размер:
-                  </label>
-                  <div className="flex gap-2">
-                    {uniqueSizes.map((size) => (
-                      <button
-                        key={size}
-                        onClick={() => {
-                          const variant = getVariantByColorAndSize(
-                            selectedVariant?.color || uniqueColors[0],
-                            size
-                          );
-                          setSelectedVariant(variant || null);
-                        }}
-                        className={`px-4 py-2 border rounded-lg ${
-                          selectedVariant?.size === size
-                            ? 'border-blue-600 bg-blue-50 text-blue-600'
-                            : 'border-gray-300 hover:border-gray-400'
-                        }`}
-                      >
-                        {size}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {selectedVariant && (
-                  <div>
-                    <span className="text-gray-600">В наличии:</span>
-                    <span className={`ml-2 font-semibold ${
-                      selectedVariant.stock > 0 ? 'text-green-600' : 'text-red-600'
-                    }`}>
-                      {selectedVariant.stock > 0 
-                        ? `${selectedVariant.stock} шт.` 
-                        : 'Нет в наличии'}
-                    </span>
-                  </div>
-                )}
               </div>
-            )}
 
-            <div className="mb-6">
-              <h3 className="font-semibold mb-2">Описание:</h3>
-              <p className="text-gray-700 leading-relaxed">
-                {product.description || 'Описание отсутствует'}
-              </p>
+              {/* Размер */}
+              <div>
+                <p className="text-sm text-gray-600 mb-2">Размер:</p>
+                <div className="flex flex-wrap gap-2">
+                  {uniqueSizes.map((size) => (
+                    <button
+                      key={size}
+                      onClick={() => {
+                        const variant = getVariantByColorAndSize(
+                          selectedVariant?.color || uniqueColors[0],
+                          size
+                        );
+                        setSelectedVariant(variant);
+                      }}
+                      className={`px-4 py-2 rounded-lg border transition-colors ${
+                        selectedVariant?.size === size
+                          ? "border-black bg-black text-white"
+                          : "border-gray-300 hover:border-gray-400"
+                      }`}
+                    >
+                      {size}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Наличие */}
+              {selectedVariant && (
+                <p className="text-sm text-gray-600">
+                  В наличии:{" "}
+                  <span
+                    className={`font-semibold ${
+                      selectedVariant.stock > 0
+                        ? "text-green-600"
+                        : "text-red-600"
+                    }`}
+                  >
+                    {selectedVariant.stock > 0
+                      ? `${selectedVariant.stock} шт.`
+                      : "Нет в наличии"}
+                  </span>
+                </p>
+              )}
             </div>
+          )}
 
-            <button 
-              disabled={!selectedVariant || selectedVariant.stock === 0}
-              className={`w-full py-3 rounded-lg font-semibold transition-colors ${
-                selectedVariant && selectedVariant.stock > 0
-                  ? 'bg-blue-600 text-white hover:bg-blue-700'
-                  : 'bg-gray-300 text-gray-500 cursor-not-allowed'
-              }`}
-            >
-              {selectedVariant && selectedVariant.stock > 0
-                ? 'Добавить в корзину'
-                : 'Нет в наличии'}
-            </button>
+          {/* Описание */}
+          <div className="mt-8">
+            <h3 className="font-semibold mb-2 text-gray-800">Описание:</h3>
+            <p className="text-gray-600 leading-relaxed">
+              {product.description || "Описание отсутствует"}
+            </p>
           </div>
         </div>
+
+        {/* Кнопка В корзину */}
+        <button
+          disabled={!selectedVariant || selectedVariant.stock === 0}
+          onClick={() => {
+            addToCart({
+              variantId: selectedVariant.id,
+              productId: product.id,
+              productName: product.name,
+              productImage: product.image_url,
+              color: selectedVariant.color,
+              size: selectedVariant.size,
+              price: product.price,
+              maxStock: selectedVariant.stock,
+            });
+            router.push("/cart");
+          }}
+          className={`mt-6 w-full bg-black text-white py-3 rounded-lg hover:bg-gray-800 transition ${
+            !selectedVariant || selectedVariant.stock === 0
+              ? "opacity-50 cursor-not-allowed"
+              : ""
+          }`}
+        >
+          {selectedVariant?.stock > 0 ? "Добавить в корзину" : "Нет в наличии"}
+        </button>
       </div>
     </div>
-  );
+  </div>
+);
 }
