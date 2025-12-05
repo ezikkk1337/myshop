@@ -6,9 +6,15 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-func SetupRoutes(router *gin.Engine, productHandler *handlers.ProductHandler, variantHandler *handlers.ProductVariantHandler) {
+func SetupRoutes(router *gin.Engine, productHandler *handlers.ProductHandler, variantHandler *handlers.ProductVariantHandler, authHandler *handlers.AuthHandler) {
 	api := router.Group("/api/v1")
 	{
+		auth := api.Group("/auth")
+		{
+			auth.POST("/register", authHandler.Register)
+			auth.POST("/login", authHandler.Login)
+		}
+
 		products := api.Group("/products")
 		{
 			products.POST("", productHandler.CreateProduct)
