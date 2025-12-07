@@ -51,11 +51,6 @@ export default function ProductsPage() {
           ))}
         </div>
       )}
-
-      <h1 className="text-2xl text-black font-bold mt-12">
-        1. Переделать авторизацию (сделать бэк для нее)
-        2. Переделать кнопку "в корзину" на маленькой карточке товара
-        </h1>
     </div>
   );
 }

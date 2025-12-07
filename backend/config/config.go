@@ -13,7 +13,7 @@ type Config struct {
 
 type ServerConfig struct {
 	Port string
-	Mode string // "debug" или "release"
+	Mode string
 }
 
 type DatabaseConfig struct {

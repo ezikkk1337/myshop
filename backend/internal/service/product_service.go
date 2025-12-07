@@ -11,6 +11,7 @@ type ProductService interface {
 	GetAllProducts() ([]models.Product, error)
 	UpdateProduct(product *models.Product) error
 	DeleteProduct(id uint) error
+	SearchProducts(query string) ([]models.Product, error)
 }
 
 type productService struct {
@@ -22,11 +23,6 @@ func NewProductService(repo repository.ProductRepository) ProductService {
 }
 
 func (s *productService) CreateProduct(product *models.Product) error {
-	// Здесь может быть бизнес-логика:
-	// - валидация цены (price > 0)
-	// - проверка дубликатов
-	// - генерация slug для URL
-	// Пока просто вызываем репозиторий
 	return s.repo.Create(product)
 }
 
@@ -44,4 +40,11 @@ func (s *productService) UpdateProduct(product *models.Product) error {
 
 func (s *productService) DeleteProduct(id uint) error {
 	return s.repo.Delete(id)
+}
+
+func (s *productService) SearchProducts(query string) ([]models.Product, error) {
+	if query == "" {
+		return []models.Product{}, nil
+	}
+	return s.repo.Search(query)
 }

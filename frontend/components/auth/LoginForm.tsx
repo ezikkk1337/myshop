@@ -3,24 +3,60 @@
 import { useState } from 'react';
 import { Mail, Lock, User, Eye, EyeOff, ArrowLeft } from 'lucide-react';
 import { ImageWithFallback } from '../ImageWithFallback';
+import { useRouter } from 'next/navigation';
+import { authService } from '@/services/authService';
+import { useAuthStore } from '@/store/useAuthStore';
+
 
 interface AuthPageProps {
   onBack: () => void;
 }
 
 export default function AuthPage({ onBack }: AuthPageProps) {
+  const router = useRouter();
+  const setAuth = useAuthStore((state) => state.setAuth);
+  
   const [isLogin, setIsLogin] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  
   const [formData, setFormData] = useState({
     name: '',
     email: '',
     password: ''
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    console.log('Form submitted:', formData);
-    onBack();
+    setError('');
+    setLoading(true);
+
+    try {
+      if (isLogin) {
+        const response = await authService.login({
+          email: formData.email,
+          password: formData.password,
+        });
+        setAuth(response.user, response.token);
+        router.push('/products');
+      } else {
+
+        const [firstName, ...lastNameParts] = formData.name.split(' ');
+        const response = await authService.register({
+          email: formData.email,
+          password: formData.password,
+          first_name: firstName || '',
+          last_name: lastNameParts.join(' ') || '',
+        });
+        setAuth(response.user, response.token);
+        router.push('/products');
+      }
+    } catch (err: any) {
+      setError(err.response?.data?.error || 'Произошла ошибка');
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -29,10 +65,8 @@ export default function AuthPage({ onBack }: AuthPageProps) {
       [e.target.name]: e.target.value
     }));
   };
-
   return (
     <div className="min-h-screen flex">
-      {/* Left Side - Image */}
       <div className="hidden lg:flex lg:w-1/2 relative bg-gradient-to-br from-gray-900 via-gray-800 to-black">
         <div className="absolute inset-0 bg-black opacity-40 z-10"></div>
         <ImageWithFallback
@@ -40,6 +74,9 @@ export default function AuthPage({ onBack }: AuthPageProps) {
           alt="Fashion"
           className="absolute inset-0 w-full h-full object-cover"
         />
+
+
+
         <div className="relative z-20 flex flex-col justify-between p-12 text-white w-full">
           <div>
             <h1 className="text-4xl tracking-tight mb-4">FASHION STORE</h1>
@@ -56,10 +93,10 @@ export default function AuthPage({ onBack }: AuthPageProps) {
         </div>
       </div>
 
-      {/* Right Side - Form */}
+
       <div className="w-full lg:w-1/2 flex items-center justify-center p-8 bg-white">
         <div className="w-full max-w-md">
-          {/* Back Button */}
+
           <button
             onClick={onBack}
             className="flex items-center gap-2 text-gray-600 hover:text-black transition-colors mb-8"
@@ -68,7 +105,7 @@ export default function AuthPage({ onBack }: AuthPageProps) {
             Вернуться в магазин
           </button>
 
-          {/* Header */}
+
           <div className="mb-8">
             <h2 className="text-3xl text-black mb-2">
               {isLogin ? 'С возвращением' : 'Присоединяйтесь к нам'}
@@ -80,7 +117,12 @@ export default function AuthPage({ onBack }: AuthPageProps) {
             </p>
           </div>
 
-          {/* Social Login */}
+                {error && (
+          <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg text-red-600 text-sm">
+            {error}
+          </div>
+        )}
+
           <div className="space-y-3 mb-6">
             <button
               type="button"
@@ -117,7 +159,7 @@ export default function AuthPage({ onBack }: AuthPageProps) {
             </button>
           </div>
 
-          {/* Divider */}
+
           <div className="relative my-8">
             <div className="absolute inset-0 flex items-center">
               <div className="w-full border-t border-gray-300"></div>
@@ -127,7 +169,7 @@ export default function AuthPage({ onBack }: AuthPageProps) {
             </div>
           </div>
 
-          {/* Form */}
+
           <form onSubmit={handleSubmit} className="space-y-5">
             {!isLogin && (
               <div>
@@ -142,7 +184,7 @@ export default function AuthPage({ onBack }: AuthPageProps) {
                     value={formData.name}
                     onChange={handleChange}
                     placeholder="Иван Иванов"
-                    className="w-full pl-12 pr-4 py-3.5 border-2 border-gray-200 rounded-lg focus:outline-none focus:border-black transition-colors"
+                    className="w-full pl-12 pr-4 py-3.5 border-2 text-black border-gray-200 rounded-lg focus:outline-none focus:border-black transition-colors"
                     required={!isLogin}
                   />
                 </div>
@@ -213,19 +255,22 @@ export default function AuthPage({ onBack }: AuthPageProps) {
 
             <button
               type="submit"
-              className="w-full bg-black text-white py-4 rounded-lg hover:bg-gray-800 transition-colors"
+              disabled={loading}
+              className="w-full bg-black text-white py-4 rounded-lg hover:bg-gray-800 transition-colors disabled:opacity-50"
             >
-              {isLogin ? 'Войти' : 'Создать аккаунт'}
+              {loading ? 'Загрузка...' : isLogin ? 'Войти' : 'Создать аккаунт'}
             </button>
           </form>
 
-          {/* Toggle Login/Register */}
           <div className="mt-8 text-center">
             <p className="text-gray-600">
               {isLogin ? 'Нет аккаунта?' : 'Уже есть аккаунт?'}{' '}
               <button
                 type="button"
-                onClick={() => setIsLogin(!isLogin)}
+                onClick={() => {
+                  setIsLogin(!isLogin);
+                  setError('');
+                }}
                 className="text-black hover:underline"
               >
                 {isLogin ? 'Зарегистрироваться' : 'Войти'}
@@ -233,7 +278,6 @@ export default function AuthPage({ onBack }: AuthPageProps) {
             </p>
           </div>
 
-          {/* Terms */}
           {!isLogin && (
             <p className="mt-6 text-xs text-center text-gray-500">
               Регистрируясь, вы соглашаетесь с{' '}

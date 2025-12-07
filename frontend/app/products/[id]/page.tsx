@@ -81,7 +81,6 @@ export default function ProductDetailPage() {
   return (
   <div className="min-h-screen bg-gray-100 p-6 md:p-10">
 
-    {/* Назад */}
     <button
       onClick={() => router.push('/products')}
       className="mb-6 text-black hover:text-gray-700 flex items-center gap-2"
@@ -91,7 +90,6 @@ export default function ProductDetailPage() {
 
     <div className="bg-white rounded-2xl shadow-lg p-6 md:p-10 grid md:grid-cols-2 gap-10">
 
-      {/* Фото товара */}
       <div className="relative rounded-xl overflow-hidden bg-gray-100 aspect-[3/4] group">
         <img
           src={product.image_url}
@@ -99,7 +97,6 @@ export default function ProductDetailPage() {
           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
         />
 
-        {/* Сердце */}
         <button
           onClick={() => setIsLiked(!isLiked)}
           className="absolute top-4 right-4 p-3 bg-white rounded-full shadow-md hover:scale-110 transition-transform"
@@ -112,7 +109,6 @@ export default function ProductDetailPage() {
         </button>
       </div>
 
-      {/* Контент */}
       <div className="flex flex-col justify-between">
 
         <div>
@@ -123,11 +119,9 @@ export default function ProductDetailPage() {
             {product.price.toLocaleString("ru-RU")} ₽
           </div>
 
-          {/* Варианты */}
           {variants.length > 0 && (
             <div className="space-y-6 mb-6">
 
-              {/* Цвет */}
               <div>
                 <p className="text-sm text-gray-600 mb-2">Цвет:</p>
                 <div className="flex flex-wrap gap-2">
@@ -153,7 +147,6 @@ export default function ProductDetailPage() {
                 </div>
               </div>
 
-              {/* Размер */}
               <div>
                 <p className="text-sm text-gray-600 mb-2">Размер:</p>
                 <div className="flex flex-wrap gap-2">
@@ -179,7 +172,6 @@ export default function ProductDetailPage() {
                 </div>
               </div>
 
-              {/* Наличие */}
               {selectedVariant && (
                 <p className="text-sm text-gray-600">
                   В наличии:{" "}
@@ -199,7 +191,6 @@ export default function ProductDetailPage() {
             </div>
           )}
 
-          {/* Описание */}
           <div className="mt-8">
             <h3 className="font-semibold mb-2 text-gray-800">Описание:</h3>
             <p className="text-gray-600 leading-relaxed">
@@ -208,7 +199,6 @@ export default function ProductDetailPage() {
           </div>
         </div>
 
-        {/* Кнопка В корзину */}
         <button
           disabled={!selectedVariant || selectedVariant.stock === 0}
           onClick={() => {
@@ -216,7 +206,7 @@ export default function ProductDetailPage() {
               variantId: selectedVariant.id,
               productId: product.id,
               productName: product.name,
-              productImage: product.image_url,
+              productImage: selectedVariant.image_url || product.image_url,
               color: selectedVariant.color,
               size: selectedVariant.size,
               price: product.price,

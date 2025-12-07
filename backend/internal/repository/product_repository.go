@@ -12,6 +12,7 @@ type ProductRepository interface {
 	GetAll() ([]models.Product, error)
 	Update(product *models.Product) error
 	Delete(id uint) error
+	Search(query string) ([]models.Product, error)
 }
 
 type productRepository struct {
@@ -44,4 +45,14 @@ func (r *productRepository) Update(product *models.Product) error {
 
 func (r *productRepository) Delete(id uint) error {
 	return r.db.Delete(&models.Product{}, id).Error
+}
+
+func (r *productRepository) Search(query string) ([]models.Product, error) {
+	var products []models.Product
+	err := r.db.Where(
+		"name ILIKE ? OR description ILIKE ? OR brand ILIKE ? OR category ILIKE ?",
+		"%"+query+"%", "%"+query+"%", "%"+query+"%", "%"+query+"%",
+	).Find(&products).Error
+
+	return products, err
 }

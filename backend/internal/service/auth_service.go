@@ -12,6 +12,7 @@ import (
 type AuthService interface {
 	Register(email, password, firstName, lastName string) (*models.User, string, error)
 	Login(email, password string) (*models.User, string, error)
+	GetUserByID(id uint) (*models.User, error)
 }
 
 type authService struct {
@@ -20,6 +21,10 @@ type authService struct {
 
 func NewAuthService(userRepo repository.UserRepository) AuthService {
 	return &authService{userRepo: userRepo}
+}
+
+func (s *authService) GetUserByID(id uint) (*models.User, error) {
+	return s.userRepo.GetByID(id)
 }
 
 func (s *authService) Register(email, password, firstName, lastName string) (*models.User, string, error) {

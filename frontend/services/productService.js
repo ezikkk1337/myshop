@@ -31,4 +31,9 @@ export const productService = {
     const response = await api.get(`/products/${productId}/variants`);  
     return response.data;
   },
+
+   searchProducts: async (query) => {
+    const response = await api.get(`/products/search?q=${encodeURIComponent(query)}`);
+    return response.data;
+  },
 };

@@ -1,12 +1,20 @@
 'use client';
 
-import { ShoppingBag, Search, User, Heart } from 'lucide-react';
+import { ShoppingBag, Search, User, Heart, LogOut } from 'lucide-react';
 import { useCartStore } from '@/store/useCartStore';
+import { useAuthStore } from '@/store/useAuthStore';
 import { useRouter } from 'next/navigation';
+import SearchBar from './SearchBar';
 
-export default function Header() { 
+export default function Header() {
   const router = useRouter();
   const cartItemsCount = useCartStore((state) => state.getTotalItems());
+  const { user, isAuthenticated, logout } = useAuthStore();
+
+  const handleLogout = () => {
+    logout();
+    router.push('/');
+  };
 
   return (
     <header className="bg-white border-b border-gray-200 sticky top-0 z-40">
@@ -31,21 +39,15 @@ export default function Header() {
           </nav>
 
           <div className="flex items-center space-x-4">
-            <button className="p-2 hover:bg-gray-100 rounded-full transition-colors">
-              <Search className="w-5 h-5 text-gray-700" />
-            </button>
+            <SearchBar />
 
-            <button
-              onClick={() => router.push('/auth/login')}
-              className="p-2 hover:bg-gray-100 rounded-full transition-colors">
-              <User className="w-5 h-5 text-gray-700" />
-            </button>
+            {isAuthenticated && user ? (
+              <div className="flex items-center gap-4">
+                <button className="p-2 hover:bg-gray-100 rounded-full transition-colors">
+                  <Heart className="w-5 h-5 text-gray-700" />
+                </button>
 
-            <button className="p-2 hover:bg-gray-100 rounded-full transition-colors">
-              <Heart className="w-5 h-5 text-gray-700" />
-            </button>
-
-            <button
+              <button
               onClick={() => router.push('/cart')}
               className="p-2 hover:bg-gray-100 rounded-full transition-colors relative"
             >
@@ -55,7 +57,30 @@ export default function Header() {
                   {cartItemsCount}
                 </span>
               )}
-            </button>
+              </button>
+
+
+                <div className="flex items-center gap-2">
+                  <span className="text-sm text-gray-700">
+                    {user.first_name || user.email}
+                  </span>
+                  <button
+                    onClick={handleLogout}
+                    className="p-2 hover:bg-gray-100 rounded-full transition-colors"
+                    title="Выйти"
+                  >
+                    <LogOut className="w-5 h-5 text-gray-700" />
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <button
+                onClick={() => router.push('/auth/login')}
+                className="p-2 hover:bg-gray-100 rounded-full transition-colors"
+              >
+                <User className="w-5 h-5 text-gray-700" />
+              </button>
+            )}
           </div>
         </div>
       </div>
